@@ -1,72 +1,4 @@
-<html><head></head><body><h1>ember</h1>
-<p><strong>ember</strong> is an AUR helper and <code>pacman</code> wrapper for Arch Linux. It installs, upgrades, removes and searches packages from both the official repositories and the Arch User Repository (AUR) through a single interface.</p>
-<p>It is a single Ruby script that only uses the Ruby standard library. <code>emb</code> is a shorthand for <code>ember</code> and behaves identically.</p>
-<pre><code>$ emb install konsole lunar-client
-</code></pre>
-<hr>
-<h2>Contents</h2>
-<ul>
-<li><a href="#features">Features</a></li>
-<li><a href="#requirements">Requirements</a></li>
-<li><a href="#installation">Installation</a></li>
-<li><a href="#quick-start">Quick start</a></li>
-<li><a href="#commands">Commands</a></li>
-<li><a href="#options">Options</a></li>
-<li><a href="#pacman-style-flags">Pacman-style flags</a></li>
-<li><a href="#how-it-works">How it works</a></li>
-<li><a href="#reviewing-pkgbuilds">Reviewing PKGBUILDs</a></li>
-<li><a href="#examples">Examples</a></li>
-<li><a href="#files-and-environment">Files and environment</a></li>
-<li><a href="#troubleshooting">Troubleshooting</a></li>
-<li><a href="#author">Author</a></li>
-</ul>
-<hr>
-<h2>Features</h2>
-<ul>
-<li>One interface for the official repositories and the AUR</li>
-<li>Every transaction is shown as a table with versions and sizes before anything changes</li>
-<li>Recursive AUR dependency resolution, with runtime and build dependencies tracked separately</li>
-<li>Live progress list while building, with full logs written to disk</li>
-<li>Build-only dependencies are removed again afterwards</li>
-<li>Optional PKGBUILD review before anything is built</li>
-<li>Built packages are cached, so a declined or failed transaction does not rebuild everything</li>
-<li>Colour output that respects <code>NO_COLOR</code> and non-terminal output</li>
-<li>Also understands pacman-style flags (<code>-S</code>, <code>-Syu</code>, ...) for people who prefer them</li>
-</ul>
-<hr>
-<h2>Requirements</h2>
-
-Requirement | Why
--- | --
-Arch Linux (or an Arch-based distribution) | ember wraps pacman
-Ruby | ember is a Ruby script, no gems needed
-base-devel and git | needed to build AUR packages with makepkg
-sudo, doas or syca | used whenever elevated privileges are needed
-
-
-<hr>
-<h2>Troubleshooting</h2>
-<p><strong><code>Do not run ember as root</code></strong>
-Run ember as your normal user. It asks for privileges through <code>sudo</code>, <code>doas</code> or <code>syca</code> when needed.</p>
-<p><strong><code>sudo, doas or syca is required</code></strong>
-Install one of them. ember uses the first one it finds, in the order <code>syca</code>, <code>sudo</code>, <code>doas</code>.</p>
-<p><strong><code>doas needs 'persist' in /etc/doas.conf</code></strong>
-Add the <code>persist</code> option to your <code>doas</code> rule so ember can keep your authentication alive during long builds.</p>
-<p><strong><code>'git' not found</code> or <code>'makepkg' not found</code></strong>
-Install the build tools:</p>
-<pre><code>sudo pacman -S --needed base-devel git
-</code></pre>
-<p><strong><code>Unable to locate package ... in the repos or the AUR</code></strong>
-The name was not found in either place. If your databases are out of date, run <code>emb update</code> first. Use <code>emb search &lt;term&gt;</code> to find the right name.</p>
-<p><strong><code>Databases were refreshed but nothing was upgraded</code></strong>
-You declined the upgrade after the databases were refreshed. Run <code>emb</code> again before installing anything else, to avoid a partial upgrade.</p>
-<p><strong>A build failed</strong>
-The last lines of the output are printed. The full log is in <code>~/.cache/ember/logs/</code>. Run the same command with <code>--verbose</code> to see everything live.</p>
-<p><strong>Package versions in the cache look stale</strong>
-Run <code>emb clean</code> to empty the caches.</p>
-<hr>
-<h2>Author</h2>
-<p>Written by Rachel Litjens.</p></body></html># ember
+# ember
 
 **ember** is an AUR helper and `pacman` wrapper for Arch Linux. It installs, upgrades, removes and searches packages from both the official repositories and the Arch User Repository (AUR) through a single interface.
 
@@ -78,21 +10,74 @@ $ emb install konsole lunar-client
 
 ---
 
+## Installation
+
+Make sure the [requirements](#requirements) are met first. There are three ways to install ember.
+
+### Method 1: makepkg
+
+This builds ember as a regular pacman package, so pacman keeps track of it and you can remove it later with `sudo pacman -R ember`.
+
+```
+git clone https://github.com/syuvi211/ember.git
+cd ember
+makepkg -si
+```
+
+`-s` installs any missing dependencies and `-i` installs the package once it is built.
+
+### Method 2: Clone
+
+Clone the repository and copy the files into place yourself:
+
+```
+git clone https://github.com/syuvi211/ember.git
+cd ember
+sudo install -Dm755 bin/ember /usr/local/bin/ember
+sudo ln -s /usr/local/bin/ember /usr/local/bin/emb
+sudo install -Dm644 man/ember.8 /usr/local/share/man/man8/ember.8
+```
+
+To update later, run `git pull` inside the clone and repeat the two `install` commands.
+
+### Method 3: Manual
+
+Download only the files you need, without cloning:
+
+```
+curl -LO https://raw.githubusercontent.com/syuvi211/ember/main/bin/ember
+curl -LO https://raw.githubusercontent.com/syuvi211/ember/main/man/ember.8
+sudo install -Dm755 ember /usr/local/bin/ember
+sudo ln -s /usr/local/bin/ember /usr/local/bin/emb
+sudo install -Dm644 ember.8 /usr/local/share/man/man8/ember.8
+```
+
+The man page is optional.
+
+### Check the installation
+
+```
+ember --version
+man ember
+```
+
+---
+
 ## Contents
 
-- [[Features](https://github.com/syuvi211/ember/wiki/_new#features)](#features)
-- [[Requirements](https://github.com/syuvi211/ember/wiki/_new#requirements)](#requirements)
-- [[Installation](https://github.com/syuvi211/ember/wiki/_new#installation)](#installation)
-- [[Quick start](https://github.com/syuvi211/ember/wiki/_new#quick-start)](#quick-start)
-- [[Commands](https://github.com/syuvi211/ember/wiki/_new#commands)](#commands)
-- [[Options](https://github.com/syuvi211/ember/wiki/_new#options)](#options)
-- [[Pacman-style flags](https://github.com/syuvi211/ember/wiki/_new#pacman-style-flags)](#pacman-style-flags)
-- [[How it works](https://github.com/syuvi211/ember/wiki/_new#how-it-works)](#how-it-works)
-- [[Reviewing PKGBUILDs](https://github.com/syuvi211/ember/wiki/_new#reviewing-pkgbuilds)](#reviewing-pkgbuilds)
-- [[Examples](https://github.com/syuvi211/ember/wiki/_new#examples)](#examples)
-- [[Files and environment](https://github.com/syuvi211/ember/wiki/_new#files-and-environment)](#files-and-environment)
-- [[Troubleshooting](https://github.com/syuvi211/ember/wiki/_new#troubleshooting)](#troubleshooting)
-- [[Author](https://github.com/syuvi211/ember/wiki/_new#author)](#author)
+- [Installation](#installation)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Commands](#commands)
+- [Options](#options)
+- [Pacman-style flags](#pacman-style-flags)
+- [How it works](#how-it-works)
+- [Reviewing PKGBUILDs](#reviewing-pkgbuilds)
+- [Examples](#examples)
+- [Files and environment](#files-and-environment)
+- [Troubleshooting](#troubleshooting)
+- [Author](#author)
 
 ---
 
@@ -100,7 +85,6 @@ $ emb install konsole lunar-client
 
 - One interface for the official repositories and the AUR
 - Every transaction is shown as a table with versions and sizes before anything changes
-- Recursive AUR dependency resolution, with runtime and build dependencies tracked separately
 - Live progress list while building, with full logs written to disk
 - Build-only dependencies are removed again afterwards
 - Optional PKGBUILD review before anything is built
@@ -129,35 +113,6 @@ sudo pacman -S --needed ruby base-devel git
 
 ---
 
-## Installation
-
-Put the script somewhere in your `PATH` and make it executable:
-
-```
-sudo install -Dm755 ember /usr/local/bin/ember
-```
-
-Create the `emb` shorthand as a symbolic link to the same program:
-
-```
-sudo ln -s /usr/local/bin/ember /usr/local/bin/emb
-```
-
-Optionally install the manual page:
-
-```
-sudo install -Dm644 ember.8 /usr/local/share/man/man8/ember.8
-```
-
-Check that everything works:
-
-```
-ember --version
-man ember
-```
-
----
-
 ## Quick start
 
 | I want to... | Command |
@@ -180,7 +135,7 @@ Refreshes the package databases with `pacman -Sy`, then upgrades all repository 
 
 ### `install`, `ins`, `add`
 
-Installs packages from the repositories or the AUR. Packages that are already installed are skipped. If a name cannot be found in either place, nothing is installed. The databases are **not** refreshed. For a combined refresh, upgrade and install, see [[Pacman-style flags](https://github.com/syuvi211/ember/wiki/_new#pacman-style-flags)](#pacman-style-flags).
+Installs packages from the repositories or the AUR. Packages that are already installed are skipped. If a name cannot be found in either place, nothing is installed. The databases are **not** refreshed. For a combined refresh, upgrade and install, see [Pacman-style flags](#pacman-style-flags).
 
 ### `local`
 
