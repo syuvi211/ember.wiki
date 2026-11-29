@@ -385,4 +385,4 @@ Run `emb clean` to empty the caches.
 
 ## Author
 
-Written by Rachel Litjens.
+Written by Réka Litjens.
