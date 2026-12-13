@@ -180,6 +180,7 @@ Show a short usage summary or print the version.
 | `-y`, `--yes` | Assume yes at every prompt. `--assume-yes` and `--noconfirm` work too |
 | `--keep-deps` | Do not remove AUR build dependencies after building |
 | `--review` | Read every PKGBUILD in your pager before anything is built |
+| `--ignore` | Ignore a package while doing doing a system update |
 | `--verbose` | Show the full build and install output as it happens |
 | `-h`, `--help` | Show the usage summary and exit |
 | `-v`, `--version` | Print the version and exit |
